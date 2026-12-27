@@ -6,6 +6,8 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.obtenerEmpleados = obtenerEmpleados;
 exports.crearEmpleados = crearEmpleados;
 const client_1 = __importDefault(require("../prisma/client"));
+//Conversión de fecha de string a Date, si el valor es undefined, retorna null
+const aFecha = (valor) => (valor ? new Date(valor) : null);
 // Servicio para obtener los empleados registrados
 async function obtenerEmpleados() {
     //Consulta tipo SELECT
@@ -29,7 +31,7 @@ async function crearEmpleados(data) {
             nombres: data.nombres,
             apellidos: data.apellidos,
             cedula: data.cedula,
-            nacimiento: data.nacimiento,
+            nacimiento: aFecha(data.nacimiento),
             sangre: data.sangre,
             correo: data.correo,
             celular: data.celular,
@@ -41,8 +43,8 @@ async function crearEmpleados(data) {
             pensiones: data.pensiones,
             arl: data.arl,
             salario: data.salario,
-            fechaIngreso: data.fechaIngreso,
-            fechaTermino: data.fechaTermino,
+            fechaIngreso: aFecha(data.fechaIngreso),
+            fechaTermino: aFecha(data.fechaTermino),
             fotoUrl: data.fotoUrl,
             cesantias: data.cesantias,
         }

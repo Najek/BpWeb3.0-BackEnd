@@ -1,5 +1,8 @@
 import prisma from "../prisma/client";
 
+//Conversión de fecha de string a Date, si el valor es undefined, retorna null
+const aFecha = (valor?: string) => (valor ? new Date(valor) : null);
+
 // Servicio para obtener los empleados registrados
 export async function obtenerEmpleados() {
   //Consulta tipo SELECT
@@ -24,7 +27,7 @@ export async function crearEmpleados(data: any) {
       nombres: data.nombres,
       apellidos: data.apellidos,
       cedula: data.cedula,
-      nacimiento: data.nacimiento,
+      nacimiento: aFecha(data.nacimiento),
       sangre: data.sangre,
       correo: data.correo,
       celular: data.celular,
@@ -36,8 +39,8 @@ export async function crearEmpleados(data: any) {
       pensiones: data.pensiones,
       arl: data.arl,
       salario: data.salario,
-      fechaIngreso: data.fechaIngreso,
-      fechaTermino: data.fechaTermino,
+      fechaIngreso: aFecha(data.fechaIngreso),
+      fechaTermino: aFecha(data.fechaTermino),
       fotoUrl: data.fotoUrl,
       cesantias: data.cesantias,
     }

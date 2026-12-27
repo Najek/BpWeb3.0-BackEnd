@@ -25,6 +25,7 @@ async function postEmpleado(req, res) {
         res.status(201).json(empleado);
     }
     catch (error) {
+        console.error("Error en postEmpleado:", error);
         if (error.message == "Cédula o correo ya registrados") { //Se verifica la coincidencia del mensaje de error registrado
             return res.status(409).json({ message: error.message });
         }

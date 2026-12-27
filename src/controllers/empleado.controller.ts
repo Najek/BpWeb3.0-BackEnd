@@ -22,6 +22,7 @@ export async function postEmpleado(req: Request, res: Response) {
     const empleado = await crearEmpleados(data);
     res.status(201).json(empleado);
   } catch (error: any) {
+    console.error("Error en postEmpleado:", error);
     if (error.message == "Cédula o correo ya registrados") { //Se verifica la coincidencia del mensaje de error registrado
       return res.status(409).json({ message: error.message });
     }
