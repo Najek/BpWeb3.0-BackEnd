@@ -107,4 +107,29 @@ describe("requirePermiso", () => {
         expect(res.status).not.toHaveBeenCalled();
     });
 });
+describe("requireAnyPermiso", () => {
+    it("responde 403 si no hay usuario en la request", () => {
+        const res = fakeRes();
+        const next = jest.fn();
+        (0, auth_middleware_1.requireAnyPermiso)("crear_empleados", "editar_empleados")({}, res, next);
+        expect(res.status).toHaveBeenCalledWith(403);
+        expect(next).not.toHaveBeenCalled();
+    });
+    it("responde 403 si el usuario no tiene ninguno de los permisos", () => {
+        const res = fakeRes();
+        const next = jest.fn();
+        const req = { user: { id: 1, username: "x", permisos: ["ver_empleados"] } };
+        (0, auth_middleware_1.requireAnyPermiso)("crear_empleados", "editar_empleados")(req, res, next);
+        expect(res.status).toHaveBeenCalledWith(403);
+        expect(next).not.toHaveBeenCalled();
+    });
+    it("permite el acceso si el usuario tiene al menos uno de los permisos", () => {
+        const res = fakeRes();
+        const next = jest.fn();
+        const req = { user: { id: 1, username: "x", permisos: ["editar_empleados"] } };
+        (0, auth_middleware_1.requireAnyPermiso)("crear_empleados", "editar_empleados")(req, res, next);
+        expect(next).toHaveBeenCalled();
+        expect(res.status).not.toHaveBeenCalled();
+    });
+});
 //# sourceMappingURL=auth.middleware.test.js.map

@@ -1,1 +1,1 @@
-{"version":3,"file":"empleado.validators.d.ts","sourceRoot":"","sources":["../../src/validators/empleado.validators.ts"],"names":[],"mappings":"AAEA,eAAO,MAAM,uBAAuB,+CA2BnC,CAAC"}
+{"version":3,"file":"empleado.validators.d.ts","sourceRoot":"","sources":["../../src/validators/empleado.validators.ts"],"names":[],"mappings":"AAAA,OAAO,EAAQ,eAAe,EAAE,MAAM,mBAAmB,CAAC;AA2B1D,4EAA4E;AAC5E,eAAO,MAAM,uBAAuB,EAAE,eAAe,EAgCpD,CAAC;AAEF,eAAO,MAAM,uBAAuB,mBA2BnC,CAAC"}

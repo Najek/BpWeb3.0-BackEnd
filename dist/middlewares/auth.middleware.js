@@ -5,6 +5,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.requireAuth = requireAuth;
 exports.requirePermiso = requirePermiso;
+exports.requireAnyPermiso = requireAnyPermiso;
 const jwt_1 = require("../utils/jwt");
 const errors_1 = require("../utils/errors");
 const client_1 = __importDefault(require("../prisma/client"));
@@ -60,6 +61,22 @@ function requirePermiso(permiso) {
     return (req, res, next) => {
         const user = req.user;
         if (!user || !Array.isArray(user.permisos) || !user.permisos.includes(permiso)) {
+            res.status(403).json({ message: "Permiso denegado" });
+            return;
+        }
+        next();
+    };
+}
+/**
+ * Exige CUALQUIERA de los permisos listados (basta con tener uno).
+ * Útil para operaciones que pueden llegarse por vías distintas,
+ * ej: subir la foto de un empleado se puede hacer al crear o al editar.
+ */
+function requireAnyPermiso(...permisos) {
+    return (req, res, next) => {
+        const user = req.user;
+        const tieneAlguno = !!user && Array.isArray(user.permisos) && permisos.some((p) => user.permisos.includes(p));
+        if (!tieneAlguno) {
             res.status(403).json({ message: "Permiso denegado" });
             return;
         }

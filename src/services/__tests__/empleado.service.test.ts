@@ -114,7 +114,7 @@ describe("crearEmpleados", () => {
         sangre: "A+",
         correo: "repetido@email.com",
       })
-    ).rejects.toThrow("Cédula o correo ya registrados");
+    ).rejects.toThrow(/Ya existe un registro con ese cedula o correo/i);
     jest.restoreAllMocks();
   });
 });

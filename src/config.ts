@@ -1,4 +1,5 @@
 import "dotenv/config";
+import path from "path";
 
 /**
  * Configuración centralizada del backend.
@@ -28,6 +29,14 @@ function optionalInt(name: string, defaultValue: number): number {
 
 export const config = {
   port: optionalInt("PORT", 4000),
+  /** Raíz de archivos subidos (fotos de empleados, etc.). */
+  uploadsDir: process.env.UPLOADS_DIR
+    ? path.resolve(process.env.UPLOADS_DIR)
+    : path.join(process.cwd(), "uploads"),
+  /** Subcarpeta donde viven las fotos de empleados. */
+  get empleadosFotosDir(): string {
+    return path.join(config.uploadsDir, "empleados");
+  },
   jwtSecret: required("JWT_SECRET"),
   corsOrigins: (process.env.CORS_ORIGINS ?? "http://localhost:3000")
     .split(",")

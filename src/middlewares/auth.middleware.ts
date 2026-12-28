@@ -77,3 +77,21 @@ export function requirePermiso(permiso: string) {
     next();
   };
 }
+
+/**
+ * Exige CUALQUIERA de los permisos listados (basta con tener uno).
+ * Útil para operaciones que pueden llegarse por vías distintas,
+ * ej: subir la foto de un empleado se puede hacer al crear o al editar.
+ */
+export function requireAnyPermiso(...permisos: string[]) {
+  return (req: Request, res: Response, next: NextFunction): void => {
+    const user = (req as AuthRequest).user;
+    const tieneAlguno =
+      !!user && Array.isArray(user.permisos) && permisos.some((p) => user.permisos.includes(p));
+    if (!tieneAlguno) {
+      res.status(403).json({ message: "Permiso denegado" });
+      return;
+    }
+    next();
+  };
+}

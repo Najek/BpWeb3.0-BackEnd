@@ -18,6 +18,9 @@ app.use((0, cors_1.default)({
     allowedHeaders: ["Authorization", "Content-Type", "X-Plataforma"],
 }));
 app.use(express_1.default.json());
+// Archivos subidos (fotos de empleados). Sirve estáticamente con caché;
+// los nombres de archivo son UUID, imposibles de adivinar.
+app.use("/uploads", express_1.default.static(config_1.config.uploadsDir, { maxAge: "7d", index: false }));
 app.use("/api", auth_routes_1.default);
 app.use("/api", empleado_routes_1.default);
 // 404 de API y manejador global de errores (siempre al final)

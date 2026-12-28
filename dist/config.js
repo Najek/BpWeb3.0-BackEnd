@@ -1,7 +1,11 @@
 "use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.config = void 0;
 require("dotenv/config");
+const path_1 = __importDefault(require("path"));
 /**
  * Configuración centralizada del backend.
  * Falla de forma inmediato (fail-fast) si falta una variable de entorno
@@ -28,6 +32,14 @@ function optionalInt(name, defaultValue) {
 }
 exports.config = {
     port: optionalInt("PORT", 4000),
+    /** Raíz de archivos subidos (fotos de empleados, etc.). */
+    uploadsDir: process.env.UPLOADS_DIR
+        ? path_1.default.resolve(process.env.UPLOADS_DIR)
+        : path_1.default.join(process.cwd(), "uploads"),
+    /** Subcarpeta donde viven las fotos de empleados. */
+    get empleadosFotosDir() {
+        return path_1.default.join(exports.config.uploadsDir, "empleados");
+    },
     jwtSecret: required("JWT_SECRET"),
     corsOrigins: (process.env.CORS_ORIGINS ?? "http://localhost:3000")
         .split(",")

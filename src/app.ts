@@ -19,6 +19,13 @@ app.use(
 );
 app.use(express.json());
 
+// Archivos subidos (fotos de empleados). Sirve estáticamente con caché;
+// los nombres de archivo son UUID, imposibles de adivinar.
+app.use(
+  "/uploads",
+  express.static(config.uploadsDir, { maxAge: "7d", index: false })
+);
+
 app.use("/api", authRoutes);
 app.use("/api", empleadoRoutes);
 

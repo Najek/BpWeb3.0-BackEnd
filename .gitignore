@@ -3,3 +3,6 @@ node_modules
 .env
 
 /generated/prisma
+
+# Archivos subidos (fotos de empleados): viven en el servidor, no en el repo
+/uploads/

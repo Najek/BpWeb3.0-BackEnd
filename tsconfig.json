@@ -1,5 +1,8 @@
 {
   // Visit https://aka.ms/tsconfig to read more about this file
+  // El seed de Prisma (prisma/seed.ts) se compila aparte con ts-node,
+  // por eso se excluye del programa principal (rootDir es ./src).
+  "exclude": ["node_modules", "dist", "prisma"],
   "compilerOptions": {
     // File Layout
     "rootDir": "./src",

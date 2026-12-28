@@ -11,3 +11,15 @@ export class AppError extends Error {
     this.status = status;
   }
 }
+
+/**
+ * Error de negocio para violaciones de unicidad (cédula, correo, username).
+ * El manejador global lo traduce a 409 con un mensaje genérico seguro:
+ * no se revela cuál campo duplicó para no facilitar enumeraciones.
+ */
+export class UniqueConstraintError extends AppError {
+  constructor(campo: string) {
+    super(409, `Ya existe un registro con ese ${campo}. Verifica la información e intenta de nuevo.`);
+    this.name = "UniqueConstraintError";
+  }
+}
