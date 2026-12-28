@@ -1,13 +1,25 @@
 import jwt from "jsonwebtoken";
-import type { SignOptions, Secret } from "jsonwebtoken";
+import { config } from "../config";
 
-const JWT_SECRET: Secret = process.env.JWT_SECRET || "default_secret";
-
-export function signJwt(payload: object, expiresIn: number | string = "1h") {
-  const options: SignOptions = { expiresIn: expiresIn as any };
-  return jwt.sign(payload, JWT_SECRET, options);
+/**
+ * El access token JWT lleva únicamente el id del usuario (`sub`).
+ * Los permisos NO van en el token: se resuelven desde la base de datos
+ * en cada request, así los cambios de permiso surten efecto de inmediato.
+ */
+export interface AccessTokenPayload {
+  sub: number;
 }
 
-export function verifyJwt(token: string) {
-  return jwt.verify(token, JWT_SECRET);
+export function signAccessToken(userId: number): string {
+  return jwt.sign({ sub: userId }, config.jwtSecret, {
+    expiresIn: config.accessTokenTtlSeconds,
+  });
+}
+
+export function verifyAccessToken(token: string): AccessTokenPayload {
+  const decoded = jwt.verify(token, config.jwtSecret);
+  if (typeof decoded === "string" || typeof decoded.sub !== "number") {
+    throw new jwt.JsonWebTokenError("Payload de token inválido");
+  }
+  return { sub: decoded.sub };
 }

@@ -1,42 +1,78 @@
 import type { Request, Response, NextFunction } from "express";
-import jwt from "jsonwebtoken";
-import type { Secret } from "jsonwebtoken";
+import { verifyAccessToken } from "../utils/jwt";
+import { AppError } from "../utils/errors";
+import prisma from "../prisma/client";
 
-const JWT_SECRET: Secret = process.env.JWT_SECRET || "default_secret";
+export interface UsuarioAuth {
+  id: number;
+  username: string;
+  permisos: string[];
+}
 
 export interface AuthRequest extends Request {
-  user?: any;
+  user?: UsuarioAuth;
 }
 
-export function requireAuth(req: AuthRequest, res: Response, next: NextFunction) {
-  const authHeader = req.headers.authorization;
-  if (!authHeader) {
-    return res.status(401).json({ message: "Token requerido" });
-  }
-  
-  const split = authHeader.split(" ");
-  if (split.length !== 2 || split[0] !== "Bearer") {
-    return res.status(401).json({ message: "Formato de token inválido" });
-  }
-
-  const token = split[1];
-  if (!token) {
-    return res.status(401).json({ message: "Token no encontrado" });
-  }
-
+/**
+ * Verifica el Bearer token y resuelve usuario + permisos DESDE LA BASE DE DATOS
+ * en cada request. así:
+ *  - Un cambio de permiso surte efecto de inmediato (no queda "congelado" en el JWT).
+ *  - Si el usuario se desactiva, sus tokens existentes dejan de funcionar al instante.
+ */
+export async function requireAuth(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const decoded = jwt.verify(token, JWT_SECRET) as any;
-    req.user = decoded;
+    const authHeader = req.headers.authorization;
+    if (!authHeader) {
+      throw new AppError(401, "Token requerido");
+    }
+
+    const [scheme, token] = authHeader.split(" ");
+    if (scheme !== "Bearer" || !token) {
+      throw new AppError(401, "Formato de token inválido");
+    }
+
+    let payload;
+    try {
+      payload = verifyAccessToken(token);
+    } catch (err) {
+      const nombre = (err as Error).name;
+      throw new AppError(401, nombre === "TokenExpiredError" ? "Token expirado" : "Token inválido");
+    }
+
+    if (typeof payload.sub !== "number") {
+      throw new AppError(401, "Token inválido");
+    }
+
+    const usuario = await prisma.usuario.findUnique({
+      where: { id: payload.sub },
+      include: { permisos: { include: { permiso: true } } },
+    });
+
+    if (!usuario || !usuario.activo) {
+      throw new AppError(401, "La cuenta ya no está habilitada");
+    }
+
+    (req as AuthRequest).user = {
+      id: usuario.id,
+      username: usuario.username,
+      permisos: usuario.permisos.map((pu) => pu.permiso.nombre),
+    };
+
     next();
-  } catch {
-    return res.status(401).json({ message: "Token inválido" });
+  } catch (err) {
+    next(err);
   }
 }
 
+/**
+ * Exige un permiso específico. Defensivo: tolera payloads sin lista de permisos.
+ */
 export function requirePermiso(permiso: string) {
-  return (req: AuthRequest, res: Response, next: NextFunction) => {
-    if (!req.user || !req.user.permisos.includes(permiso)) {
-      return res.status(403).json({ message: "Permiso denegado" });
+  return (req: Request, res: Response, next: NextFunction): void => {
+    const user = (req as AuthRequest).user;
+    if (!user || !Array.isArray(user.permisos) || !user.permisos.includes(permiso)) {
+      res.status(403).json({ message: "Permiso denegado" });
+      return;
     }
     next();
   };

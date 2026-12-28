@@ -5,29 +5,23 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = __importDefault(require("express"));
 const cors_1 = __importDefault(require("cors"));
-const dotenv_1 = __importDefault(require("dotenv"));
+const config_1 = require("./config");
 const auth_routes_1 = __importDefault(require("./routes/auth.routes"));
 const empleado_routes_1 = __importDefault(require("./routes/empleado.routes"));
-//import { requireAuth, requirePermiso } from "./middlewares/auth.middleware.js";
-dotenv_1.default.config();
+const error_middleware_1 = require("./middlewares/error.middleware");
 const app = (0, express_1.default)();
+app.set("trust proxy", 1);
+app.disable("x-powered-by");
 app.use((0, cors_1.default)({
-    origin: "http://localhost:3000",
+    origin: config_1.config.corsOrigins,
     credentials: true,
-    allowedHeaders: ["Authorization", "Content-Type"],
+    allowedHeaders: ["Authorization", "Content-Type", "X-Plataforma"],
 }));
 app.use(express_1.default.json());
 app.use("/api", auth_routes_1.default);
 app.use("/api", empleado_routes_1.default);
-/*app.get(
-  "/api/empleados",
-  requireAuth,
-  requirePermiso("ver_empleados"),
-  (req, res) => {
-    res.json({ message: "Acceso permitido a empleados" });
-  }
-);
-*/
-const PORT = process.env.PORT || 4000;
-app.listen(PORT, () => console.log(`Servidor en puerto ${PORT}`));
+// 404 de API y manejador global de errores (siempre al final)
+app.use("/api", error_middleware_1.notFoundHandler);
+app.use(error_middleware_1.errorHandler);
+app.listen(config_1.config.port, () => console.log(`Servidor en puerto ${config_1.config.port}`));
 //# sourceMappingURL=app.js.map

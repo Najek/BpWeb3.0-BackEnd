@@ -52,7 +52,7 @@ model Usuario {
   empleadoId    Int       @unique
 
   permisos      PermisoUsuario[]
-  sesion        Session?
+  sesiones       Session[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now()) @updatedAt
@@ -78,16 +78,21 @@ model PermisoUsuario {
 
 model Session {
   id                String      @id @default(uuid())
-  usuario           Usuario     @relation(fields: [usuarioId], references: [id])
-  usuarioId         Int         @unique
-  refreshTokenHash  String
-  jti               String
+  usuario           Usuario     @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  usuarioId         Int
+  refreshTokenHash  String      @unique
+  jti               String      @unique
   familyId          String
-  status            String
+  status            String      @default("ACTIVA")
+  plataforma        String?
   userAgent         String?
   ip                String?
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now()) @updatedAt
   expiresAt         DateTime
   lastUsedAt        DateTime?
+
+  @@index([usuarioId])
+  @@index([familyId])
+  @@index([expiresAt])
 }

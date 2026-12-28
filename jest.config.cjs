@@ -1,9 +1,17 @@
+/** @type {import('jest').Config} */
 module.exports = {
   testEnvironment: 'node',
-  extensionsToTreatAsEsm: ['.ts'],
   transform: {
-    '^.+\\.ts$': ['ts-jest', { useESM: true }],
+    '^.+\\.ts$': ['ts-jest', {
+      tsconfig: {
+        module: 'commonjs',
+        target: 'ES2022',
+        strict: true,
+        esModuleInterop: true,
+        skipLibCheck: true,
+      },
+    }],
   },
-  moduleFileExtensions: ['ts', 'js', 'json', 'node','mts'],
+  moduleFileExtensions: ['ts', 'js', 'json', 'node'],
   testMatch: ['**/src/**/*.test.ts'],
 };

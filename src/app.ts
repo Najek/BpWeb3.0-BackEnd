@@ -1,32 +1,29 @@
 import express from "express";
 import cors from "cors";
-import dotenv from "dotenv";
+import { config } from "./config";
 import authRoutes from "./routes/auth.routes";
 import empleadoRoutes from "./routes/empleado.routes";
-//import { requireAuth, requirePermiso } from "./middlewares/auth.middleware.js";
-
-dotenv.config();
+import { errorHandler, notFoundHandler } from "./middlewares/error.middleware";
 
 const app = express();
-app.use(cors({
-  origin: "http://localhost:3000",
-  credentials: true,
-  allowedHeaders: ["Authorization", "Content-Type"],
-}));
+
+app.set("trust proxy", 1);
+app.disable("x-powered-by");
+
+app.use(
+  cors({
+    origin: config.corsOrigins,
+    credentials: true,
+    allowedHeaders: ["Authorization", "Content-Type", "X-Plataforma"],
+  })
+);
 app.use(express.json());
 
 app.use("/api", authRoutes);
 app.use("/api", empleadoRoutes);
 
-/*app.get(
-  "/api/empleados",
-  requireAuth,
-  requirePermiso("ver_empleados"),
-  (req, res) => {
-    res.json({ message: "Acceso permitido a empleados" });
-  }
-);
-*/
+// 404 de API y manejador global de errores (siempre al final)
+app.use("/api", notFoundHandler);
+app.use(errorHandler);
 
-const PORT = process.env.PORT || 4000;
-app.listen(PORT, () => console.log(`Servidor en puerto ${PORT}`));
+app.listen(config.port, () => console.log(`Servidor en puerto ${config.port}`));
