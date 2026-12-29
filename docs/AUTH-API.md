@@ -170,10 +170,10 @@ Tablas: `Usuario` ↔ `PermisoUsuario` (N:M) ↔ `Permiso`.
 ## 7. Pruebas
 
 ```bash
-# Backend (24 tests: auth.service, auth.middleware, empleado.service)
+# Backend (52 tests: auth.service, auth.middleware, empleado.service x2, usuario.service)
 cd bpweb-backend && npm test
 
-# Frontend (5 tests: página de empleados + control de permisos)
+# Frontend (15 tests: páginas de empleados y usuarios + control de permisos)
 cd bpweb-frontend && npm test
 ```
 

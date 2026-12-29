@@ -3,6 +3,7 @@ import cors from "cors";
 import { config } from "./config";
 import authRoutes from "./routes/auth.routes";
 import empleadoRoutes from "./routes/empleado.routes";
+import usuarioRoutes from "./routes/usuario.routes";
 import { errorHandler, notFoundHandler } from "./middlewares/error.middleware";
 
 const app = express();
@@ -28,6 +29,7 @@ app.use(
 
 app.use("/api", authRoutes);
 app.use("/api", empleadoRoutes);
+app.use("/api", usuarioRoutes);
 
 // 404 de API y manejador global de errores (siempre al final)
 app.use("/api", notFoundHandler);

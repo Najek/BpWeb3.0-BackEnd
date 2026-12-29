@@ -62,6 +62,7 @@ model Permiso {
   id           Int              @id @default(autoincrement())
   nombre       String           @unique
   descripcion  String?
+  categoria    String?
 
   usuarios     PermisoUsuario[]
 }
