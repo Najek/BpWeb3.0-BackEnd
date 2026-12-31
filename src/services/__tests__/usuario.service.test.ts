@@ -41,6 +41,7 @@ describe("crearUsuario", () => {
 
   it("crea el usuario con la contraseña hasheada (bcrypt) y el rol normalizado", async () => {
     jest.spyOn(prisma.empleado, "findUnique").mockResolvedValue({ id: 1 } as any);
+    jest.spyOn(prisma.usuario, "findUnique").mockResolvedValue(null);
     jest.spyOn(prisma.usuario, "findFirst").mockResolvedValue(null);
     const createSpy = jest.spyOn(prisma.usuario, "create").mockResolvedValue({
       id: 2,
